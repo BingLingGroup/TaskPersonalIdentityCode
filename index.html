@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Loop Tasks</title>
+    <link rel="stylesheet"
+        href="styles.css">
+</head>
+
+<body>
+    <h2>Task 1: Check the correctness of the personal identity number</h2>
+    <div class="input-box">
+        <span id="input-task-1-span">input: </span>
+        <input type="text"
+            id="input-task-1"
+            class="input-box-text"
+            value="131052-308T" />
+    </div>
+    <div class="input-box">
+        <button id="task-1-button"
+            class="button-box">Check</button>
+    </div>
+    <div class="input-box">
+        <span id="task-1-result">is valid: </span>
+    </div>
+    <br>
+    <br>
+    <h2>Task 2: Create an ID</h2>
+    <div class="input-box">
+        <span id="input-task-2-span">input: </span>
+        <input type="text"
+            id="input-task-2"
+            class="input-box-text"
+            value="131052-308" />
+        <span id="input-task-2-description"></span>
+    </div>
+    <div class="input-box">
+        <span id="task-2-result">output: </span>
+    </div>
+    <div class="input-box">
+        <button id="task-2-button"
+            class="button-box">Create</button>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.31.0/min/moment.min.js"
+        integrity="sha512-iJIt5wigccZYA4F3G8kWt8H0r43JDWpvBweaGct6QsveuU4zmyP6VX2EXMfSfA/Z80b1PfHUNLioFfY1Z55cCg=="
+        crossorigin="anonymous"></script>
+    <script>
+        const controlChar = "0123456789ABCDEFHJKLMNPRSTUVWXY";
+
+        function isNumeric(value) {
+            return /^-?\d+$/.test(value);
+        }
+
+        function checkDigit(PIC, resultID) {
+            let year = ""
+            let dateStr = ""
+            let month = PIC.slice(2, 4);
+            let day = PIC.slice(0, 2);
+            if (PIC[6] === "A") {
+                year = "20" + PIC.slice(4, 6);
+                dateStr = `${year}-${month}-${day}`;
+                year = Number(year);
+                let currentYear = new Date().getFullYear();
+                if (year > currentYear || !isNumeric(year)) {
+                    document.getElementById(resultID).textContent = `is valid: false, year is wrong`;
+                    return false;
+                }
+            }
+            else if (PIC[6] === "-") {
+                year = "19" + PIC.slice(4, 6);
+                dateStr = `${year}-${month}-${day}`;
+                if (!isNumeric(year)) {
+                    document.getElementById(resultID).textContent = `is valid: false, year is wrong`;
+                    return false;
+                }
+            }
+            else {
+                document.getElementById(resultID).textContent = `is valid: false, year is wrong`;
+                return false;
+            }
+            if (!isNumeric(month)) {
+                document.getElementById(resultID).textContent = `is valid: false, month is wrong`;
+                return false;
+            }
+            if (!isNumeric(day)) {
+                document.getElementById(resultID).textContent = `is valid: false, day is wrong`;
+                return false;
+            }
+            return dateStr;
+        }
+
+        function printInfo(
+            PIC,
+            dateM,
+            resultID
+        ) {
+            let sex = "";
+            let ageM = moment();
+            let test = dateM.year();
+            let age = ageM.year() - dateM.year();
+            let specificAge = moment.duration(ageM.diff(dateM))
+            if (Number(PIC.slice(-2, -1)) & 1) {
+                sex = "Male";
+            } else {
+                sex = "Female";
+            }
+            document.getElementById(resultID).textContent = `is valid: true\nsex: ${sex}\nage: ${age}\n(${specificAge.years()} years ${specificAge.months()} months ${specificAge.days()} days) this is calculated ${moment().date()}.${moment().month() + 1}.${moment().year()}`;
+        }
+
+        function createControlChar(
+            PIC,
+            resultID
+        ) {
+            let numberStr = PIC.slice(0, 6) + PIC.slice(7, 10);
+            let number = Number(numberStr);
+            let controlValue = number % 31;
+            document.getElementById(resultID).textContent = `output: ${controlChar[controlValue]}`;
+        }
+
+        function checkAndPrint(
+            event,
+            inputID,
+            resultID
+        ) {
+            if (event.key === "Enter" || event.type === "click") {
+                // Prevent the default behavior (like submitting a form prematurely)
+                event.preventDefault();
+                let PIC = document.getElementById(inputID).value;
+                if (PIC.length === 11) {
+                    let dateStr = checkDigit(PIC = PIC, resultID = resultID);
+                    if (dateStr) {
+                        let dateM = moment(dateStr);
+                        if (!dateM.isValid()) {
+                            let flag = dateM.invalidAt();
+                            if (flag === 0) {
+                                document.getElementById(resultID).textContent = `is valid: false, year is wrong`;
+                            } else if (flag === 1) {
+                                document.getElementById(resultID).textContent = `is valid: false, month is wrong`;
+                            } else {
+                                document.getElementById(resultID).textContent = `is valid: false, day is wrong`;
+                            }
+                        } else {
+                            printInfo(
+                                PIC=PIC,
+                                dateM=dateM,
+                                resultID=resultID
+                            );
+                        }
+                    }
+                } else {
+                    document.getElementById(resultID).textContent = `is valid: false, length is wrong`;
+                }
+            }
+        }
+        
+        function checkAndCreate(
+            event,
+            inputID,
+            resultID
+        ) {
+            if (event.key === "Enter" || event.type === "click") {
+                // Prevent the default behavior (like submitting a form prematurely)
+                event.preventDefault();
+                let PIC = document.getElementById(inputID).value;
+                if (PIC.length === 10) {
+                    let dateStr = checkDigit(PIC = PIC, resultID = resultID);
+                    if (dateStr) {
+                        let dateM = moment(dateStr);
+                        if (!dateM.isValid()) {
+                            let flag = dateM.invalidAt();
+                            if (flag === 0) {
+                                document.getElementById(resultID).textContent = `is valid: false, year is wrong`;
+                            } else if (flag === 1) {
+                                document.getElementById(resultID).textContent = `is valid: false, month is wrong`;
+                            } else {
+                                document.getElementById(resultID).textContent = `is valid: false, day is wrong`;
+                            }
+                        } else {
+                            createControlChar(
+                                PIC=PIC,
+                                resultID=resultID
+                            );
+                        }
+                    }
+                } else {
+                    document.getElementById(resultID).textContent = `is valid: false, length is wrong`;
+                }
+            }
+        }
+
+        document.getElementById("input-task-1").addEventListener("keydown", (event) => {
+            checkAndPrint(
+                event = event,
+                inputID = "input-task-1",
+                resultID = "task-1-result"
+            )
+        });
+        document.getElementById("task-1-button").addEventListener("click", (event) => {
+            checkAndPrint(
+                event = event,
+                inputID = "input-task-1",
+                resultID = "task-1-result"
+            )
+        });
+
+        document.getElementById("input-task-2").addEventListener("keydown", (event) => {
+            checkAndCreate(
+                event = event,
+                inputID = "input-task-2",
+                resultID = "task-2-result"
+            )
+        });
+        document.getElementById("task-2-button").addEventListener("click", (event) => {
+            checkAndCreate(
+                event = event,
+                inputID = "input-task-2",
+                resultID = "task-2-result"
+            )
+        });
+    </script>
+</body>
+
+</html>
