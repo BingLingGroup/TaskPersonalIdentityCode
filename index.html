@@ -11,6 +11,31 @@
 <body>
     <h2>Task 1: Check the correctness of the personal identity number</h2>
     <div class="input-box">
+        <span id="birth-date-task-1-span">birth date: </span>
+        <input type="text"
+            id="birth-date-task-1"
+            class="input-box-text"
+            placeholder="DD/MM/YYYY"
+            maxlength="10"
+            value="13/10/1952" />
+        <span id="birth-date-task-1-description"></span>
+    </div>
+    <div class="input-box">
+        <span id="individual-number-task-1-span">last 3 digits: </span>
+        <select id="individual-number-task-1"></select>
+    </div>
+    <div class="input-box">
+        <span id="sex-task-1-span">sex: </span>
+        <select id="sex-task-1">
+            <option value="F">F</option>
+            <option value="M">M</option>
+        </select>
+    </div>
+    <div class="input-box">
+        <span id="century-sign-task-1-span">century sign: </span>
+        <span id="century-sign-task-1"></span>
+    </div>
+    <div class="input-box">
         <span id="input-task-1-span">input: </span>
         <input type="text"
             id="input-task-1"
@@ -188,6 +213,66 @@
                 }
             }
         }
+
+        const task1BirthDate = document.getElementById("birth-date-task-1");
+        const task1Number = document.getElementById("individual-number-task-1");
+        const task1Sex = document.getElementById("sex-task-1");
+        const task1Sign = document.getElementById("century-sign-task-1");
+        const task1DateHint = document.getElementById("birth-date-task-1-description");
+
+        for (let i = 2; i <= 899; i++) {
+            const option = document.createElement("option");
+            option.value = String(i).padStart(3, "0");
+            option.textContent = option.value;
+            task1Number.appendChild(option);
+        }
+        task1Number.value = "308";
+
+        function getCenturySign(year) {
+            if (year >= 1800 && year <= 1899) return "+";
+            if (year >= 1900 && year <= 1999) return "-";
+            if (year >= 2000 && year <= 2099) return "A";
+            return "";
+        }
+
+        function randomIndividualNumber(sex) {
+            const step = Math.floor(Math.random() * 449); // 0...448
+            const n = sex === "M" ? 3 + 2 * step : 2 + 2 * step;
+            return String(n).padStart(3, "0");
+        }
+
+        function updateTask1Code() {
+            task1DateHint.textContent = "";
+
+            const dateM = moment(task1BirthDate.value, "DD/MM/YYYY", true);
+            if (!dateM.isValid()) {
+                task1Sign.textContent = "";
+                task1DateHint.textContent = "use the format DD/MM/YYYY";
+                return;
+            }
+            const sign = getCenturySign(dateM.year());
+            task1Sign.textContent = sign;
+            if (!sign) {
+                task1DateHint.textContent = "year must be between 1800 and 2099";
+                return;
+            }
+
+            const datePart = dateM.format("DDMMYY");
+            const controlValue = Number(datePart + task1Number.value) % 31;
+            document.getElementById("input-task-1").value =
+                datePart + sign + task1Number.value + controlChar[controlValue];
+        }
+
+        task1BirthDate.addEventListener("input", updateTask1Code);
+        task1Number.addEventListener("change", () => {
+            task1Sex.value = Number(task1Number.value) % 2 === 1 ? "M" : "F";
+            updateTask1Code();
+        });
+        task1Sex.addEventListener("change", () => {
+            task1Number.value = randomIndividualNumber(task1Sex.value);
+            updateTask1Code();
+        });
+        updateTask1Code();
 
         document.getElementById("input-task-1").addEventListener("keydown", (event) => {
             checkAndPrint(
