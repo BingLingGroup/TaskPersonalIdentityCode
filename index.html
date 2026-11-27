@@ -4,19 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Task Personal Identity Code</title>
-    <link rel="stylesheet"
-        href="styles.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
     <h2>Task 1: Check the correctness of the personal identity number</h2>
     <div class="input-box">
         <span id="birth-date-task-1-span">birth date: </span>
-        <input type="text"
-            id="birth-date-task-1"
-            class="input-box-text"
-            placeholder="DD/MM/YYYY"
-            maxlength="10"
+        <input type="text" id="birth-date-task-1" class="input-box-text" placeholder="DD/MM/YYYY" maxlength="10"
             value="13/10/1952" />
         <span id="birth-date-task-1-description"></span>
     </div>
@@ -37,14 +32,10 @@
     </div>
     <div class="input-box">
         <span id="input-task-1-span">input: </span>
-        <input type="text"
-            id="input-task-1"
-            class="input-box-text"
-            value="131052-308T" />
+        <input type="text" id="input-task-1" class="input-box-text" value="131052-308T" />
     </div>
     <div class="input-box">
-        <button id="task-1-button"
-            class="button-box">Check</button>
+        <button id="task-1-button" class="button-box">Check</button>
     </div>
     <div class="input-box">
         <span id="task-1-result">is valid: </span>
@@ -54,24 +45,20 @@
     <h2>Task 2: Create an ID</h2>
     <div class="input-box">
         <span id="input-task-2-span">input: </span>
-        <input type="text"
-            id="input-task-2"
-            class="input-box-text"
-            value="131052-308" />
+        <input type="text" id="input-task-2" class="input-box-text" value="131052-308" />
         <span id="input-task-2-description"></span>
     </div>
     <div class="input-box">
         <span id="task-2-result">output: </span>
     </div>
     <div class="input-box">
-        <button id="task-2-button"
-            class="button-box">Create</button>
+        <button id="task-2-button" class="button-box">Create</button>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/moment@2.31.0/min/moment.min.js"
         integrity="sha512-iJIt5wigccZYA4F3G8kWt8H0r43JDWpvBweaGct6QsveuU4zmyP6VX2EXMfSfA/Z80b1PfHUNLioFfY1Z55cCg=="
         crossorigin="anonymous"></script>
     <script>
-        const controlChar = "0123456789ABCDEFHJKLMNPRSTUVWXY";
+        const controlStr = "0123456789ABCDEFHJKLMNPRSTUVWXY";
 
         function isNumeric(value) {
             return /^-?\d+$/.test(value);
@@ -133,14 +120,21 @@
             document.getElementById(resultID).textContent = `is valid: true\nsex: ${sex}\nage: ${age}\n(${specificAge.years()} years ${specificAge.months()} months ${specificAge.days()} days) this is calculated ${moment().date()}.${moment().month() + 1}.${moment().year()}`;
         }
 
-        function createControlChar(
-            PIC,
-            resultID
+        function getControlChar(
+            PIC
         ) {
             let numberStr = PIC.slice(0, 6) + PIC.slice(7, 10);
             let number = Number(numberStr);
             let controlValue = number % 31;
-            document.getElementById(resultID).textContent = `output: ${controlChar[controlValue]}`;
+            return controlStr[controlValue];
+        }
+
+        function createControlChar(
+            PIC,
+            resultID
+        ) {
+            let controlChar = getControlChar(PIC);
+            document.getElementById(resultID).textContent = `output: ${controlChar}`;
         }
 
         function checkAndPrint(
@@ -166,11 +160,17 @@
                                 document.getElementById(resultID).textContent = `is valid: false, day is wrong`;
                             }
                         } else {
-                            printInfo(
-                                PIC=PIC,
-                                dateM=dateM,
-                                resultID=resultID
-                            );
+                            controlChar = getControlChar(PIC);
+                            if (controlChar != PIC.slice(-1)) {
+                                document.getElementById(resultID).textContent = `is valid: false, the control character is wrong`;
+                            }
+                            else {
+                                printInfo(
+                                    PIC = PIC,
+                                    dateM = dateM,
+                                    resultID = resultID
+                                );
+                            }
                         }
                     }
                 } else {
@@ -178,7 +178,7 @@
                 }
             }
         }
-        
+
         function checkAndCreate(
             event,
             inputID,
@@ -203,8 +203,8 @@
                             }
                         } else {
                             createControlChar(
-                                PIC=PIC,
-                                resultID=resultID
+                                PIC = PIC,
+                                resultID = resultID
                             );
                         }
                     }
@@ -260,7 +260,7 @@
             const datePart = dateM.format("DDMMYY");
             const controlValue = Number(datePart + task1Number.value) % 31;
             document.getElementById("input-task-1").value =
-                datePart + sign + task1Number.value + controlChar[controlValue];
+                datePart + sign + task1Number.value + controlStr[controlValue];
         }
 
         task1BirthDate.addEventListener("input", updateTask1Code);
